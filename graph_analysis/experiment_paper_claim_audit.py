@@ -1696,75 +1696,13 @@ def main():
         dg["validation_case_C27"]["body_chars"],
     )
 
-    # sec:r-retrieval / abstract / contributions / conclusion / outlook / limitations (C2).
-    # First run: embedding-only lookup vs gpt-6.1-sol passage synthesis.
-    rc = json.loads(
-        (
-            ROOT / "phase2_results/experiment_review_retrieval_comparison_report.json"
-        ).read_text(encoding="utf-8")
-    )
-    cy = rc["chain_yielding"]
-    check("retrieval run 1: chain-yielding questions", 20, cy["n"])
+    # sec:r-retrieval (v5.3): chains per chain-yielding document. The v5.1/v5.2 retrieval
+    # comparison was withdrawn from the manuscript; its receipts are not checked here.
     check(
-        "retrieval run 1: corpus documents indexed", 11779, rc["population"]["n_corpus"]
+        "retrieval: chains per chain-yielding document",
+        1.5,
+        round(ded["n_paths"] / ded["n_source_papers"], 1),
     )
-    check(
-        "retrieval run 1: embedding lookup hit own source",
-        2,
-        cy["arm_A_retrieval_hit_top_chain"],
-    )
-    check(
-        "retrieval run 1: gpt-6.1-sol passage answers addressing the question at least partly",
-        15,
-        cy["arm_B"]["answers_question"].get("yes", 0)
-        + cy["arm_B"]["answers_question"].get("partial", 0),
-    )
-    # Second run: four arms written by gemini-3.1-pro-preview (v5.1 review round).
-    ro = json.loads(
-        (
-            ROOT / "phase2_results/experiment_review_retrieval_oracle_report.json"
-        ).read_text(encoding="utf-8")
-    )
-    check("retrieval run 2: questions", 20, ro["n_questions"])
-    eq = {a: ro["by_arm"][a]["material_equivalence"] for a in ro["by_arm"]}
-    for arm, (y, p) in {
-        "oracle": (5, 5),
-        "matched": (1, 10),
-        "passage": (0, 5),
-        "chain_passage": (2, 9),
-    }.items():
-        check(f"retrieval run 2: {arm} equivalent", y, eq[arm]["yes"])
-        check(f"retrieval run 2: {arm} partly equivalent", p, eq[arm]["partial"])
-    check(
-        "retrieval run 2: oracle found no answering chain",
-        10,
-        ro["by_arm"]["oracle"]["chose_no_chain"],
-    )
-    check(
-        "retrieval run 2: matched chose source document",
-        3,
-        ro["matched_chain_from_source"],
-    )
-    check(
-        "retrieval run 2: matched candidates include source",
-        10,
-        ro["matched_candidates_include_source"],
-    )
-    n_decl = 0
-    for q in ro["per_query"]:
-        txt = json.loads(
-            (
-                ROOT / f"phase2_results/retrieval_oracle_raw/{q['qid']}/passage.json"
-            ).read_text(encoding="utf-8")
-        )["text"]
-        n_decl += "do not answer" in txt[:200]
-    check("retrieval run 2: passage writer says the passages do not answer", 14, n_decl)
-    check(
-        "retrieval run 2: writer",
-        "gemini-3.1-pro-preview",
-        ro["models"]["writer_all_arms"],
-    )
-    check("retrieval run 2: judge", "claude-opus-5-5", ro["models"]["judge"])
 
     # tab:coverage row 6 (C1).
     gs = json.loads(
