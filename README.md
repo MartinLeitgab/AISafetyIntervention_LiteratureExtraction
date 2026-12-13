@@ -31,7 +31,7 @@ The knowledge graph is available in three formats:
    - 📁 [Download CSV Export](https://drive.google.com/drive/u/0/folders/1zwJ0RnixYV9NW8l8QHPsslORDrAzgXlG)
 
 2. **JSON Graph** — For custom scripts and NetworkX analysis
-   - 📁 [Download graph.json](https://drive.google.com/drive/u/0/folders/1RPbETx21KMyEATtVOBt8LOClVd56eZ4x)
+   - 📁 [Download graph.json](https://huggingface.co/datasets/magleb/AISafetyIntervention_LiteratureExtraction)
 
 3. **FalkorDB Database** — Interactive queries with vector search
    - 📁 [Download FalkorDB dumps](https://drive.google.com/drive/u/0/folders/1y_Q3Ti4nBlUG0l51hGqc0rDID88jbtGw)
@@ -454,7 +454,7 @@ This method is suitable if you want to build the graph from scratch from process
    ```
 
 2. **Download and extract data:**
-   - Download `processed.zip` from [Google Drive](https://drive.google.com/drive/u/0/folders/1RPbETx21KMyEATtVOBt8LOClVd56eZ4x)
+   - Download `processed.zip` from [Hugging Face](https://huggingface.co/datasets/magleb/AISafetyIntervention_LiteratureExtraction)
    - Extract contents to `./intervention_graph_creation/data/processed/`
 
 3. **Run FalkorDB loading:**
@@ -570,7 +570,7 @@ Model: `text-embedding-3-small`
 ### Results
 
 All results available at:
-📁 [Google Drive — Processed Results](https://drive.google.com/drive/u/0/folders/1RPbETx21KMyEATtVOBt8LOClVd56eZ4x)
+📁 [Hugging Face — Processed Results](https://huggingface.co/datasets/magleb/AISafetyIntervention_LiteratureExtraction)
 
 **Contents:**
 - `processed.zip` — processed articles (JSON + embeddings in full mode), without similarity edges
@@ -657,7 +657,7 @@ This is an open space for analyzing and researching the built knowledge graph. R
 
 **2. JSON Graph (`graph.json`)**
 - Complete knowledge graph in JSON format
-- Available at [Google Drive — Processed Results](https://drive.google.com/drive/u/0/folders/1RPbETx21KMyEATtVOBt8LOClVd56eZ4x)
+- Available at [Hugging Face — Processed Results](https://huggingface.co/datasets/magleb/AISafetyIntervention_LiteratureExtraction)
 - Can be analyzed using Python, NetworkX, or other tools
 - Contains all nodes, edges, and metadata
 
