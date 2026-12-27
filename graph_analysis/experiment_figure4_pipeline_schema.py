@@ -180,7 +180,7 @@ def plot() -> None:
         ax.axis("off")
 
     # ------------------------------------------------------------------ panel A
-    axA.text(0.02, 0.955, "A  The two stages", fontsize=8.5, fontweight="bold")
+    axA.text(0.02, 0.955, "A  The two steps", fontsize=8.5, fontweight="bold")
 
     def stage(y, h, edge, title, body, tag=None):
         rbox(axA, 0.04, y, 0.92, h, edge)
@@ -211,17 +211,17 @@ def plot() -> None:
         0.42,
         0.255,
         BLUE,
-        "Stage 1  Extraction",
-        "o3, one call per document\nno retrieval: links are not followed\nemits the typed graph of panel B",
-        "extractor",
+        "Step 1  Extraction",
+        "o3, one call per document\nno search: links are not opened\nwrites the graph of panel B",
+        "model 1",
     )
     stage(
         0.06,
         0.255,
         C_INTV,
-        "Stage 2  Audit",
-        "claude-sonnet-4-5, another provider\nreads the source and the extraction\nreturns findings and proposed repairs",
-        "judge",
+        "Step 2  Check",
+        "claude-sonnet-4-5, another provider\nreads the source and the extraction\nreturns errors found and proposed repairs",
+        "model 2",
     )
     arrow(axA, 0.5, 0.76, 0.5, 0.68)
     arrow(axA, 0.5, 0.42, 0.5, 0.32)
