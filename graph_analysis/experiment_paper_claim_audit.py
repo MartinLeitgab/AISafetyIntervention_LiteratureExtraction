@@ -1396,6 +1396,203 @@ def main():
             round(row["usd_per_1000_documents"]),
         )
 
+    # ---- cost from billed token counts of 40 stored o3 responses (2026-12-31) --------
+    mc = receipt("experiment_review_measured_cost_report.json")
+    check(
+        "measured cost: o3 responses with a usage record", 40, mc["sample_pooled"]["n"]
+    )
+    check(
+        "measured cost: reasoning tokens per visible output token",
+        0.69,
+        mc["sample_pooled"]["reasoning_tokens_per_visible_output_token"],
+    )
+    check(
+        "measured cost: USD per 1,000 documents, corpus projection",
+        42,
+        round(mc["corpus_projection"]["pooled"]["usd_per_1000_documents"]),
+    )
+    check(
+        "measured cost: USD for the corpus, projection",
+        500,
+        mc["corpus_projection"]["pooled"]["corpus_usd"],
+    )
+
+    rp = mc["repriced_at_current_batch_prices"]["models"]
+    for model, per_k in [
+        ("GPT-6.2 Sol", 50),
+        ("Claude Opus 5.5", 101),
+        ("Claude Fable 5.2", 202),
+        ("GPT-6.1 Terra (smaller model class)", 25),
+    ]:
+        check(
+            f"measured cost: USD per 1,000 documents repriced on {model}",
+            per_k,
+            round(rp[model]["usd_per_1000_documents"]),
+        )
+    # Outlook: 23,742 publications at the repriced rates.
+    check(
+        "outlook: USD for 23,742 documents on GPT-6.2 Sol, to the nearest 100",
+        1200,
+        round(23742 * rp["GPT-6.2 Sol"]["usd_per_1000_documents"] / 1000, -2),
+    )
+    check(
+        "outlook: USD for 23,742 documents on Claude Opus 5.5, to the nearest 100",
+        2400,
+        round(23742 * rp["Claude Opus 5.5"]["usd_per_1000_documents"] / 1000, -2),
+    )
+    js = mc["judge_step"]
+    check(
+        "judge cost: billed input tokens (millions)",
+        1.95,
+        round(js["billed_input_tokens"] / 1e6, 2),
+    )
+    check(
+        "judge cost: billed output tokens (millions)",
+        0.80,
+        round(js["billed_output_tokens"] / 1e6, 2),
+    )
+    check("judge cost: USD for the run of 100 documents", 8.92, js["usd_for_the_run"])
+    check(
+        "judge cost: USD per 1,000 documents", 89, round(js["usd_per_1000_documents"])
+    )
+    check(
+        "judge cost: extraction plus judge, USD per 1,000 documents",
+        132,
+        js["extraction_plus_judge_usd_per_1000_documents"],
+    )
+    cs = receipt("experiment_review_condensed_navigable_report.json")["navigable"][
+        "chain_set_only"
+    ]
+    check(
+        "navigable, chain set: labeled documents with a chain",
+        216,
+        cs["labeled_documents_with_a_chain"],
+    )
+    check("navigable, chain set: all pairs", 23220, cs["all_pairs"])
+    check(
+        "navigable, chain set: all pairs in one subcategory, pct",
+        2.5,
+        round(cs["all_pairs_same_subcategory_pct"], 1),
+    )
+    check(
+        "navigable, chain set: all pairs in one category, pct",
+        14.8,
+        round(cs["all_pairs_same_category_pct"], 1),
+    )
+    for thr, pairs, sub, cat in [("0.80", 116, 36.2, 75.9), ("0.85", 47, 42.6, 83.0)]:
+        row = cs["joined_by_two_chain_start_risk_nodes"][thr]
+        check(
+            f"navigable, chain set: pairs joined at {thr}",
+            pairs,
+            row["document_pairs_joined"],
+        )
+        check(
+            f"navigable, chain set: one subcategory at {thr}, pct",
+            sub,
+            row["share_same_subcategory_pct"],
+        )
+        check(
+            f"navigable, chain set: one category at {thr}, pct",
+            cat,
+            row["share_same_category_pct"],
+        )
+
+    # ---- requirements "condensed" and "navigable" (sec:limitations, 2026-12-31) ------
+    cn = receipt("experiment_review_condensed_navigable_report.json")
+    cd, nv = cn["condensed"], cn["navigable"]
+    check("condensed: chains tokenized", 2772, cd["tokens_per_chain_names_only"]["n"])
+    check(
+        "condensed: median tokens per chain, names",
+        133,
+        round(cd["tokens_per_chain_names_only"]["median"]),
+    )
+    check(
+        "condensed: median tokens per chain, names and descriptions",
+        306,
+        round(cd["tokens_per_chain_names_and_descriptions"]["median"]),
+    )
+    check(
+        "condensed: median tokens per chain-yielding document",
+        8468,
+        round(cd["tokens_per_chain_yielding_document"]["median"]),
+    )
+    check(
+        "condensed: median document tokens over tokens of its chains, names",
+        40,
+        round(
+            cd["document_tokens_divided_by_tokens_of_all_its_chains_names_only"][
+                "median"
+            ]
+        ),
+    )
+    check(
+        "condensed: same, with descriptions",
+        17,
+        round(
+            cd["document_tokens_divided_by_tokens_of_all_its_chains_with_descriptions"][
+                "median"
+            ]
+        ),
+    )
+    check(
+        "condensed: full graph with descriptions, million tokens",
+        7.8,
+        round(cd["full_graph_tokens_with_descriptions"] / 1e6, 1),
+    )
+    check(
+        "condensed: corpus text, million tokens",
+        78.7,
+        round(cd["corpus_documents_total_tokens"] / 1e6, 1),
+    )
+    check(
+        "condensed: corpus text over full graph with descriptions",
+        10.0,
+        cd["full_graph_reduction_factor_with_descriptions"],
+    )
+    check("navigable: labeled documents", 534, nv["labeled_documents"])
+    check(
+        "navigable: share of all labeled pairs in one subcategory, pct",
+        2.1,
+        round(nv["all_pairs_same_subcategory_pct"], 1),
+    )
+    for thr, pairs, share in [
+        ("0.80", 766, 19.8),
+        ("0.85", 271, 24.0),
+        ("0.90", 53, 24.5),
+    ]:
+        row = nv["by_cosine_threshold"][thr]
+        check(
+            f"navigable: labeled pairs joined at {thr}",
+            pairs,
+            row["labeled_document_pairs_joined_by_a_risk_similarity_edge"],
+        )
+        check(
+            f"navigable: share in one subcategory at {thr}, pct",
+            share,
+            row["share_same_subcategory_pct"],
+        )
+    check(
+        "navigable: share in one category at 0.80, pct",
+        46.0,
+        nv["by_cosine_threshold"]["0.80"]["share_same_category_pct"],
+    )
+    check(
+        "navigable: share of all labeled pairs in one category, pct",
+        10.6,
+        round(nv["all_pairs_same_category_pct"], 1),
+    )
+    check(
+        "navigable: chain-set risk nodes with a similar risk elsewhere at 0.80, pct",
+        55.5,
+        nv["by_cosine_threshold"]["0.80"]["share_of_chain_set_risk_nodes_pct"],
+    )
+    for thr, n_edges in [("0.85", 573244), ("0.90", 142179), ("0.95", 9111)]:
+        check(
+            f"navigable: same-kind similarity edges at {thr} reproduce app:methods",
+            n_edges,
+            nv["same_kind_similarity_edges_by_threshold_CHECK"][thr],
+        )
+
     # ---- gate corner, figure 1 panel B ----------------------------------------------
     gc = receipt("experiment_review_gate_corner_report.json")
     check(
